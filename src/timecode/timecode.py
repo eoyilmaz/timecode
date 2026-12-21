@@ -461,21 +461,10 @@ class Timecode:
         if as_float:
             return ts_float
 
-        def f_fmt_divmod(x: tuple[int, float]) -> tuple[int, float]:
-            """Helper to format divmod results.
-
-            Args:
-                x (tuple): The divmod result.
-
-            Returns:
-                tuple[int, float]: Formatted divmod result.
-            """
-            return (int(x[0]), x[1])
-
-        hh, ts_float = f_fmt_divmod(divmod(ts_float, 3600))
-        mm, ts_float = f_fmt_divmod(divmod(ts_float, 60))
-        ss, ts_float = f_fmt_divmod(divmod(ts_float, 1))
-        ms = round(ts_float * 1000)
+        # Round before splitting so a carry can cross a minute or hour.
+        seconds, ms = divmod(round(ts_float * 1000), 1000)
+        minutes, ss = divmod(seconds, 60)
+        hh, mm = divmod(minutes, 60)
 
         return f"{hh:02d}:{mm:02d}:{ss:02d}.{ms:03d}"
 

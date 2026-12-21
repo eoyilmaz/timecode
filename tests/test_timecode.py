@@ -1288,6 +1288,15 @@ def test_timestamp_realtime_1():
     assert abs(realtime - ts) < 1e-09
 
 
+@pytest.mark.parametrize(
+    "seconds, expected",
+    [(1, "00:00:01.000"), (60, "00:01:00.000"), (3600, "01:00:00.000")],
+)
+def test_realtime_rounds_up_to_next_second(seconds, expected):
+    tc = Timecode(48000, frames=seconds * 48000 - 1)
+    assert tc.to_realtime() == expected
+
+
 def test_timestamp_realtime_2():
     tc = Timecode(50, start_seconds=1 / 50)
     assert tc.to_realtime() == "00:00:00.020"
